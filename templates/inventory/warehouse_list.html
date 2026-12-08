@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Warehouses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Warehouses</h1>{% if perms.inventory.add_warehouse %}<a class="btn btn-primary" href="{% url 'inventory:warehouse_create' %}"><i class="bi bi-plus-lg"></i> Add warehouse</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, code, city"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>Code</th><th>Name</th><th>City</th><th>Status</th><th></th></tr></thead>
+<tbody>{% for w in object_list %}<tr><td><code>{{ w.code }}</code></td><td><a href="{% url 'inventory:warehouse_detail' w.pk %}">{{ w.name }}</a></td><td>{{ w.city|default:"—" }}</td>
+<td><span class="badge text-bg-{% if w.is_active %}success{% else %}secondary{% endif %}">{% if w.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td class="text-end">{% if perms.inventory.change_warehouse %}<a class="btn btn-sm btn-outline-primary" href="{% url 'inventory:warehouse_update' w.pk %}">Edit</a>{% endif %}
+{% if perms.inventory.delete_warehouse %}<a class="btn btn-sm btn-outline-danger" href="{% url 'inventory:warehouse_delete' w.pk %}">Delete</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-building"></i>No warehouses yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

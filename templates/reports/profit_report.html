@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Profit estimate{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Profit estimate</h1></div>
+{% include "reports/_filter.html" %}
+<div class="alert alert-info"><i class="bi bi-info-circle"></i> <strong>How to read this:</strong> cost of goods sold uses each product’s purchase price at the time of sale, so gross profit is an <em>estimate</em>.
+Net profit needs operating expenses (rent, salaries, ...), which this system does not record, so it is intentionally not calculated.</div>
+<div class="row g-3 mb-3">
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Revenue (after discounts)</div><div class="stat-value">{{ report.revenue|bdt }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Estimated cost of goods</div><div class="stat-value">{{ report.cogs|bdt }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Estimated gross profit</div><div class="stat-value text-success">{{ report.gross_profit|bdt }}</div><div class="small text-muted">{{ report.margin_percent|floatformat:1 }}% margin</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Net profit</div><div class="stat-value text-muted">Not calculated</div><div class="small text-muted">expenses not tracked</div></div></div></div>
+<div class="card"><div class="card-header bg-white fw-semibold">By product (before order-level discounts of {{ report.discounts|bdt }})</div><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>SKU</th><th>Product</th><th class="text-end">Units</th><th class="text-end">Sales</th><th class="text-end">Est. cost</th><th class="text-end">Est. gross profit</th></tr></thead>
+<tbody>{% for r in report.by_product %}<tr><td><code>{{ r.product__sku }}</code></td><td>{{ r.product__name }}</td><td class="text-end">{{ r.units }}</td><td class="text-end">{{ r.sales|bdt }}</td><td class="text-end">{{ r.cost|bdt }}</td><td class="text-end">{{ r.profit|bdt }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state">No completed sales in this period.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

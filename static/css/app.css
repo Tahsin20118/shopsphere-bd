@@ -1,0 +1,33 @@
+:root { --sidebar-w: 250px; --brand: #1f4fd8; --brand-dark: #16379b; }
+body { background: #f4f6fb; font-size: .94rem; }
+.sidebar { width: var(--sidebar-w); background: #111936; color: #c9d1f0; }
+.sidebar .brand { padding: 1.1rem 1.25rem; font-weight: 700; font-size: 1.15rem; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sidebar .brand small { display: block; font-weight: 400; font-size: .72rem; color: #8d98c7; }
+.sidebar .nav-link { color: #c9d1f0; padding: .55rem 1.25rem; border-radius: 0; display: flex; gap: .7rem; align-items: center; }
+.sidebar .nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.sidebar .nav-link.active { background: var(--brand); color: #fff; }
+.sidebar .sub .nav-link { padding-left: 3.1rem; font-size: .88rem; }
+@media (min-width: 992px) { .sidebar { position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; } .main { margin-left: var(--sidebar-w); } }
+.topbar { background: #fff; border-bottom: 1px solid #e3e7f1; }
+.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem; }
+.page-head h1 { font-size: 1.45rem; margin: 0; font-weight: 650; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(20,30,70,.08); border-radius: .75rem; }
+.stat-card .stat-value { font-size: 1.45rem; font-weight: 700; }
+.stat-card .stat-label { color: #6b7499; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.stat-card .stat-icon { width: 2.6rem; height: 2.6rem; border-radius: .7rem; display: grid; place-items: center; font-size: 1.25rem; }
+.table > :not(caption) > * > * { padding: .65rem .75rem; vertical-align: middle; }
+.table thead th { background: #f8f9fd; color: #5b6488; font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.table thead th a { color: inherit; text-decoration: none; }
+.thumb { width: 42px; height: 42px; object-fit: cover; border-radius: .4rem; background: #e9ecf5; }
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: #7a83a6; }
+.empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; }
+.chart-box { position: relative; height: 280px; }
+.form-label { font-weight: 550; font-size: .85rem; }
+.line-total { white-space: nowrap; }
+.invoice { max-width: 820px; margin: 0 auto; }
+@media print {
+  .no-print, .sidebar, .topbar { display: none !important; }
+  .main { margin-left: 0 !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+}

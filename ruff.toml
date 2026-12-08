@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "DJ"]
+ignore = ["E501", "DJ001", "DJ008", "B904", "B905", "E731"]

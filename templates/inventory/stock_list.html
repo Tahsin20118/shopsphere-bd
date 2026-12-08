@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Inventory</h1><div class="d-flex flex-wrap gap-2">
+  {% if perms.inventory.add_stocktransaction %}<a class="btn btn-success" href="{% url 'inventory:stock_in' %}"><i class="bi bi-box-arrow-in-down"></i> Stock in</a>
+  <a class="btn btn-warning" href="{% url 'inventory:stock_out' %}"><i class="bi bi-box-arrow-up"></i> Stock out</a>{% endif %}
+  {% if perms.inventory.adjust_stock %}<a class="btn btn-outline-primary" href="{% url 'inventory:stock_adjust' %}">Adjust</a>{% endif %}
+  {% if perms.inventory.transfer_stock %}<a class="btn btn-outline-primary" href="{% url 'inventory:stock_transfer' %}">Transfer</a>{% endif %}
+  <a class="btn btn-outline-danger" href="{% url 'inventory:low_stock' %}">Low stock</a>
+  {% if perms.inventory.view_stocktransaction %}<a class="btn btn-outline-secondary" href="{% url 'inventory:movement_list' %}">History</a>{% endif %}</div></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search product, SKU, warehouse"></div>
+  <div class="col-md-4"><select class="form-select" name="warehouse"><option value="">All warehouses</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if warehouse == w.pk|stringformat:'s' %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>SKU</th><th><a href="?{% url_replace sort='product' %}">Product</a></th><th>Category</th><th><a href="?{% url_replace sort='warehouse' %}">Warehouse</a></th><th class="text-end"><a href="?{% url_replace sort='quantity' %}">Quantity</a></th></tr></thead>
+<tbody>{% for s in object_list %}<tr><td><code>{{ s.product.sku }}</code></td><td><a href="{% url 'products:product_detail' s.product.pk %}">{{ s.product.name }}</a></td><td>{{ s.product.category.name }}</td><td>{{ s.warehouse.name }}</td>
+<td class="text-end"><span class="badge text-bg-{% if s.quantity <= s.product.min_stock_level %}danger{% else %}success{% endif %}">{{ s.quantity }}</span></td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard-data"></i>No stock recorded. Use “Stock in” or receive a purchase order.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

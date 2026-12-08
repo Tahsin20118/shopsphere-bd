@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.name }}</h1><a class="btn btn-outline-secondary" href="{% url 'customers:customer_list' %}">Back</a></div>
+<div class="row g-3"><div class="col-lg-4"><div class="card"><div class="card-body"><dl class="mb-0">
+<dt>Phone</dt><dd>{{ object.phone|default:"—" }}</dd><dt>Email</dt><dd>{{ object.email|default:"—" }}</dd><dt>Address</dt><dd>{{ object.address|default:"—" }}</dd>
+<dt>Completed orders</dt><dd>{{ object.order_count }}</dd><dt>Total purchases</dt><dd class="fs-5 fw-bold">{{ object.total_purchases|bdt }}</dd></dl></div></div></div>
+<div class="col-lg-8">
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Purchase history</div><table class="table mb-0"><tbody>
+{% for o in orders %}<tr><td><a href="{% url 'sales:sale_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.created_at|date:"d M Y" }}</td><td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td><td class="text-end">{{ o.total_amount|bdt }}</td></tr>
+{% empty %}<tr><td class="text-muted">No orders yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">Warranties</div><table class="table mb-0"><tbody>
+{% for w in warranties %}<tr><td><a href="{% url 'warranty:warranty_detail' w.pk %}">{{ w.product.name }}</a> <code>{{ w.serial_number }}</code></td><td>{{ w.expires_on|date:"d M Y" }}</td><td><span class="badge text-bg-{{ w.status|badge }}">{{ w.status_label }}</span></td></tr>
+{% empty %}<tr><td class="text-muted">None registered.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><div class="card-header bg-white fw-semibold">Service history</div><table class="table mb-0"><tbody>
+{% for r in service_requests %}<tr><td><a href="{% url 'repairs:request_detail' r.pk %}">{{ r.number }}</a></td><td>{{ r.device_label }}</td><td><span class="badge text-bg-{{ r.status|badge }}">{{ r.get_status_display }}</span></td></tr>
+{% empty %}<tr><td class="text-muted">No repairs.</td></tr>{% endfor %}</tbody></table></div>
+</div></div>
+{% endblock %}

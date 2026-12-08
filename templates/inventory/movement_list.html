@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Stock movements{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Stock movement history</h1><a class="btn btn-outline-secondary" href="{% url 'inventory:stock_list' %}">Back to inventory</a></div>
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Product, SKU, reference, note"></div>
+  <div class="col-md-3"><select class="form-select" name="warehouse"><option value="">All warehouses</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if warehouse == w.pk|stringformat:'s' %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="type"><option value="">All types</option>{% for v, l in types %}<option value="{{ v }}" {% if type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>When</th><th>Product</th><th>Warehouse</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Balance</th><th>Reference</th><th>By</th></tr></thead>
+<tbody>{% for m in object_list %}<tr><td class="text-muted small text-nowrap">{{ m.created_at|date:"d M Y H:i" }}</td><td>{{ m.product.name }}<div class="small text-muted">{{ m.product.sku }}</div></td>
+<td>{{ m.warehouse.code }}</td><td>{{ m.get_transaction_type_display }}{% if m.note %}<div class="small text-muted">{{ m.note }}</div>{% endif %}</td>
+<td class="text-end fw-semibold {% if m.quantity_change < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity_change|stringformat:"+d" }}</td><td class="text-end">{{ m.quantity_after }}</td>
+<td>{{ m.reference|default:"—" }}</td><td>{{ m.created_by.username|default:"system" }}</td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty-state">No movements found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

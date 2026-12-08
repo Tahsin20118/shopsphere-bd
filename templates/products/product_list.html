@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Products</h1>
+  {% if perms.products.add_product %}<a class="btn btn-primary" href="{% url 'products:product_create' %}"><i class="bi bi-plus-lg"></i> Add product</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, SKU, barcode, brand"></div>
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.pk }}" {% if category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.full_path }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="status"><option value="">Any status</option>
+    <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="sort">
+    <option value="">Sort: name</option><option value="-newest" {% if sort == '-newest' %}selected{% endif %}>Newest</option>
+    <option value="price" {% if sort == 'price' %}selected{% endif %}>Price ↑</option><option value="-price" {% if sort == '-price' %}selected{% endif %}>Price ↓</option>
+    <option value="stock" {% if sort == 'stock' %}selected{% endif %}>Stock ↑</option><option value="-stock" {% if sort == '-stock' %}selected{% endif %}>Stock ↓</option></select></div>
+  <div class="col-md-1"><button class="btn btn-outline-primary w-100">Go</button></div>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th></th><th><a href="?{% url_replace sort='sku' %}">SKU</a></th><th><a href="?{% url_replace sort='name' %}">Product</a></th><th>Category</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Status</th><th></th></tr></thead>
+<tbody>{% for p in object_list %}<tr>
+<td>{% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="">{% else %}<div class="thumb d-grid place-items-center text-muted" style="place-items:center"><i class="bi bi-image"></i></div>{% endif %}</td>
+<td><code>{{ p.sku }}</code></td><td><a href="{% url 'products:product_detail' p.pk %}">{{ p.name }}</a><div class="small text-muted">{{ p.brand }}</div></td>
+<td>{{ p.category.name }}</td><td class="text-end">{{ p.selling_price|bdt }}</td>
+<td class="text-end"><span class="badge text-bg-{% if p.total_stock <= p.min_stock_level %}danger{% else %}success{% endif %}">{{ p.total_stock }}</span></td>
+<td><span class="badge text-bg-{% if p.is_active %}success{% else %}secondary{% endif %}">{% if p.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td class="text-end text-nowrap">{% if perms.products.change_product %}<a class="btn btn-sm btn-outline-primary" href="{% url 'products:product_update' p.pk %}">Edit</a>{% endif %}
+{% if perms.products.delete_product %}<a class="btn btn-sm btn-outline-danger" href="{% url 'products:product_delete' p.pk %}">Delete</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-box-seam"></i>No products match your filters.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Categories</h1>
+  {% if perms.products.add_category %}<a class="btn btn-primary" href="{% url 'products:category_create' %}"><i class="bi bi-plus-lg"></i> Add category</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search categories"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='name' %}">Name</a></th><th>Parent</th><th><a href="?{% url_replace sort='products' %}">Products</a></th><th>Description</th><th></th></tr></thead>
+<tbody>{% for c in object_list %}<tr><td><strong>{{ c.name }}</strong></td><td>{{ c.parent.name|default:"—" }}</td>
+<td><a href="{% url 'products:product_list' %}?category={{ c.pk }}">{{ c.product_count }}</a></td><td class="text-muted">{{ c.description|truncatechars:60 }}</td>
+<td class="text-end">{% if perms.products.change_category %}<a class="btn btn-sm btn-outline-primary" href="{% url 'products:category_update' c.pk %}">Edit</a>{% endif %}
+{% if perms.products.delete_category %}<a class="btn btn-sm btn-outline-danger" href="{% url 'products:category_delete' c.pk %}">Delete</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-tags"></i>No categories yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

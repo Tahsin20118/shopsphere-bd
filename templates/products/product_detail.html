@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.name }} <small class="text-muted"><code>{{ object.sku }}</code></small></h1>
+  <div>{% if perms.products.change_product %}<a class="btn btn-outline-primary" href="{% url 'products:product_update' object.pk %}">Edit</a>{% endif %}
+  <a class="btn btn-outline-secondary" href="{% url 'products:product_list' %}">Back</a></div></div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    {% if object.image %}<img class="img-fluid rounded mb-3" src="{{ object.image.url }}" alt="">{% endif %}
+    <dl class="row mb-0">
+      <dt class="col-5">Category</dt><dd class="col-7">{{ object.category.full_path }}</dd>
+      <dt class="col-5">Brand</dt><dd class="col-7">{{ object.brand|default:"—" }}</dd>
+      <dt class="col-5">Barcode</dt><dd class="col-7">{{ object.barcode|default:"—" }}</dd>
+      <dt class="col-5">Purchase price</dt><dd class="col-7">{{ object.purchase_price|bdt }}</dd>
+      <dt class="col-5">Selling price</dt><dd class="col-7">{{ object.selling_price|bdt }}</dd>
+      <dt class="col-5">Margin</dt><dd class="col-7">{{ object.margin|bdt }}</dd>
+      <dt class="col-5">Minimum stock</dt><dd class="col-7">{{ object.min_stock_level }}</dd>
+      <dt class="col-5">Status</dt><dd class="col-7"><span class="badge text-bg-{% if object.is_active %}success{% else %}secondary{% endif %}">{% if object.is_active %}Active{% else %}Inactive{% endif %}</span></dd>
+    </dl>{% if object.description %}<hr><p class="mb-0">{{ object.description }}</p>{% endif %}
+  </div></div></div>
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header bg-white fw-semibold">Stock by warehouse — total {{ total_stock }}</div>
+      <table class="table mb-0"><tbody>{% for r in stock_rows %}<tr><td>{{ r.warehouse.name }}</td><td class="text-end">{{ r.quantity }}</td></tr>
+      {% empty %}<tr><td class="text-muted">No stock recorded yet.</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card"><div class="card-header bg-white fw-semibold">Recent movements</div>
+      <table class="table mb-0"><tbody>{% for m in recent_movements %}<tr><td class="text-muted small">{{ m.created_at|date:"d M Y H:i" }}</td><td>{{ m.get_transaction_type_display }}</td>
+      <td>{{ m.warehouse.code }}</td><td class="text-end {% if m.quantity_change < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.quantity_change|stringformat:"+d" }}</td><td class="text-end text-muted">→ {{ m.quantity_after }}</td></tr>
+      {% empty %}<tr><td class="text-muted">No movements yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+</div>
+{% endblock %}

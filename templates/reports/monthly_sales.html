@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Monthly sales{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Monthly sales — {{ start|date:"F Y" }}</h1></div>
+{% include "reports/_filter.html" %}{% include "reports/_summary_cards.html" %}
+<div class="card"><table class="table mb-0"><thead><tr><th>Date</th><th class="text-end">Orders</th><th class="text-end">Revenue</th></tr></thead>
+<tbody>{% for d in by_day %}<tr><td>{{ d.day|date:"D, d M" }}</td><td class="text-end">{{ d.orders }}</td><td class="text-end">{{ d.revenue|bdt }}</td></tr>
+{% empty %}<tr><td colspan="3"><div class="empty-state">No completed sales this month.</div></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

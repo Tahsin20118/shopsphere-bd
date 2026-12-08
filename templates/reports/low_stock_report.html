@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Low stock report{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Low stock report</h1><a class="btn btn-outline-success" href="?export=csv"><i class="bi bi-download"></i> CSV</a></div>
+<div class="card"><table class="table mb-0"><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Minimum</th></tr></thead>
+<tbody>{% for p in products %}<tr><td><code>{{ p.sku }}</code></td><td>{{ p.name }}</td><td>{{ p.category.name }}</td><td class="text-end"><span class="badge text-bg-danger">{{ p.total_stock }}</span></td><td class="text-end">{{ p.min_stock_level }}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-check-circle"></i>No low-stock products.</div></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

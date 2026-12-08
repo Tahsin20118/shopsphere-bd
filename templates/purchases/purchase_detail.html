@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.number }} <span class="badge text-bg-{{ object.status|badge }} fs-6">{{ object.get_status_display }}</span></h1>
+<div class="d-flex flex-wrap gap-2">
+{% if object.is_editable and perms.purchases.change_purchaseorder %}<a class="btn btn-outline-primary" href="{% url 'purchases:purchase_update' object.pk %}">Edit</a>{% endif %}
+{% if object.status == 'draft' and perms.purchases.change_purchaseorder %}<form method="post" action="{% url 'purchases:purchase_submit' object.pk %}">{% csrf_token %}<button class="btn btn-primary">Submit</button></form>{% endif %}
+{% if object.status == 'pending' and perms.purchases.receive_purchaseorder %}<form method="post" action="{% url 'purchases:purchase_receive' object.pk %}" data-confirm="Receive these goods into {{ object.warehouse.name }}? Stock will increase.">{% csrf_token %}<button class="btn btn-success"><i class="bi bi-box-arrow-in-down"></i> Receive goods</button></form>{% endif %}
+{% if object.is_editable and perms.purchases.change_purchaseorder %}<form method="post" action="{% url 'purchases:purchase_cancel' object.pk %}" data-confirm="Cancel this purchase order?">{% csrf_token %}<button class="btn btn-outline-danger">Cancel order</button></form>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'purchases:purchase_list' %}">Back</a></div></div>
+<div class="row g-3"><div class="col-lg-4"><div class="card"><div class="card-body"><dl class="mb-0">
+<dt>Supplier</dt><dd><a href="{% url 'suppliers:supplier_detail' object.supplier.pk %}">{{ object.supplier.company_name }}</a></dd>
+<dt>Receiving warehouse</dt><dd>{{ object.warehouse.name }}</dd><dt>Order date</dt><dd>{{ object.order_date|date:"d M Y" }}</dd>
+<dt>Expected</dt><dd>{{ object.expected_date|date:"d M Y"|default:"—" }}</dd>
+{% if object.received_at %}<dt>Received</dt><dd>{{ object.received_at|date:"d M Y H:i" }} by {{ object.received_by.username|default:"—" }}</dd>{% endif %}
+<dt>Created by</dt><dd>{{ object.created_by.username|default:"—" }}</dd>{% if object.notes %}<dt>Notes</dt><dd>{{ object.notes }}</dd>{% endif %}</dl></div></div></div>
+<div class="col-lg-8"><div class="card"><table class="table mb-0"><thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit cost</th><th class="text-end">Line total</th></tr></thead>
+<tbody>{% for i in items %}<tr><td>{{ i.product.name }}<div class="small text-muted">{{ i.product.sku }}</div></td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_cost|bdt }}</td><td class="text-end">{{ i.line_total|bdt }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">{{ object.subtotal|bdt }}</td></tr>
+<tr><td colspan="3" class="text-end">Shipping</td><td class="text-end">{{ object.shipping_cost|bdt }}</td></tr>
+<tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ object.total|bdt }}</td></tr></tfoot></table></div></div></div>
+{% endblock %}

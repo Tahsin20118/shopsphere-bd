@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Purchase report{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Purchase report</h1></div>
+{% include "reports/_filter.html" %}
+<div class="row g-3 mb-3">
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Orders</div><div class="stat-value">{{ summary.orders }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Received</div><div class="stat-value">{{ summary.received_orders }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Received value</div><div class="stat-value text-primary">{{ summary.received_value|bdt }}</div></div></div>
+<div class="col-6 col-lg-3"><div class="card card-body"><div class="stat-label">Open (draft + pending)</div><div class="stat-value">{{ summary.open_value|bdt }}</div></div></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Order</th><th>Date</th><th>Supplier</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+<tbody>{% for o in orders %}<tr><td><a href="{% url 'purchases:purchase_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.order_date|date:"d M Y" }}</td><td>{{ o.supplier.company_name }}</td>
+<td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td><td class="text-end">{{ o.total|bdt }}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state">No purchases in this period.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

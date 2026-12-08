@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Service center{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Service center</h1>{% if perms.repairs.add_servicerequest %}<a class="btn btn-primary" href="{% url 'repairs:request_create' %}"><i class="bi bi-plus-lg"></i> New service request</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+<div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Ticket, customer, phone, serial, device"></div>
+<div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option><option value="open" {% if status == 'open' %}selected{% endif %}>Open (not finished)</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th>Ticket</th><th>Customer</th><th>Device</th><th>Technician</th><th>Status</th><th><a href="?{% url_replace sort='-date' %}">Received</a></th></tr></thead>
+<tbody>{% for r in object_list %}<tr><td><a href="{% url 'repairs:request_detail' r.pk %}">{{ r.number }}</a></td><td>{{ r.customer.name }}</td><td>{{ r.device_label }}<div class="small text-muted">{{ r.serial_number }}</div></td>
+<td>{{ r.technician.display_name|default:"Unassigned" }}</td><td><span class="badge text-bg-{{ r.status|badge }}">{{ r.get_status_display }}</span></td><td>{{ r.created_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-tools"></i>No service requests.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

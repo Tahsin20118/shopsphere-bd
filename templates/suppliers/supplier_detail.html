@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.company_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.company_name }}</h1><a class="btn btn-outline-secondary" href="{% url 'suppliers:supplier_list' %}">Back</a></div>
+<div class="row g-3"><div class="col-lg-4"><div class="card"><div class="card-body"><dl class="mb-0">
+<dt>Contact</dt><dd>{{ object.contact_person|default:"—" }}</dd><dt>Email</dt><dd>{{ object.email|default:"—" }}</dd><dt>Phone</dt><dd>{{ object.phone|default:"—" }}</dd>
+<dt>Address</dt><dd>{{ object.address|default:"—" }} {{ object.city }}</dd><dt>BIN / TIN</dt><dd>{{ object.business_id|default:"—" }}</dd>
+<dt>Received purchases</dt><dd>{{ totals.count }} orders · {{ totals.value|default:0|bdt }}</dd></dl></div></div></div>
+<div class="col-lg-8"><div class="card"><div class="card-header bg-white fw-semibold">Purchase history</div><table class="table mb-0">
+<thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+<tbody>{% for o in orders %}<tr><td><a href="{% url 'purchases:purchase_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.order_date|date:"d M Y" }}</td>
+<td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td><td class="text-end">{{ o.total|bdt }}</td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted">No purchase orders yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

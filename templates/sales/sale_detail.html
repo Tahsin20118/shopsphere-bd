@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.number }} <span class="badge text-bg-{{ object.status|badge }} fs-6">{{ object.get_status_display }}</span></h1>
+<div class="d-flex flex-wrap gap-2">
+{% if object.is_editable and perms.sales.change_salesorder %}<a class="btn btn-outline-primary" href="{% url 'sales:sale_update' object.pk %}">Edit</a>{% endif %}
+{% if invoice and perms.sales.view_invoice %}<a class="btn btn-outline-primary" href="{% url 'sales:invoice_detail' object.pk %}"><i class="bi bi-printer"></i> Invoice</a>{% endif %}
+{% if object.status == 'pending' and perms.sales.change_salesorder or object.status == 'completed' and perms.sales.cancel_salesorder %}
+<form method="post" action="{% url 'sales:sale_cancel' object.pk %}" data-confirm="{% if object.status == 'completed' %}Cancel this completed sale? Stock will be restored and the payment refunded.{% else %}Cancel this order?{% endif %}">{% csrf_token %}<button class="btn btn-outline-danger">Cancel sale</button></form>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'sales:sale_list' %}">Back</a></div></div>
+<div class="row g-3"><div class="col-lg-4">
+<div class="card mb-3"><div class="card-body"><dl class="mb-0"><dt>Customer</dt><dd>{% if object.customer %}<a href="{% url 'customers:customer_detail' object.customer.pk %}">{{ object.customer.name }}</a>{% else %}Walk-in customer{% endif %}</dd>
+<dt>Sold from</dt><dd>{{ object.warehouse.name }}</dd><dt>Created</dt><dd>{{ object.created_at|date:"d M Y H:i" }} by {{ object.created_by.username|default:"—" }}</dd>
+{% if object.completed_at %}<dt>Completed</dt><dd>{{ object.completed_at|date:"d M Y H:i" }}</dd>{% endif %}
+{% if object.cancelled_at %}<dt>Cancelled</dt><dd>{{ object.cancelled_at|date:"d M Y H:i" }}</dd>{% endif %}
+{% if invoice %}<dt>Invoice</dt><dd>{{ invoice.invoice_number }} ({{ invoice.get_status_display }})</dd>{% endif %}
+{% if object.notes %}<dt>Notes</dt><dd>{{ object.notes }}</dd>{% endif %}</dl></div></div>
+{% if payments %}<div class="card mb-3"><div class="card-header bg-white fw-semibold">Payment</div><div class="card-body">{% for p in payments %}
+<div>{{ p.get_method_display }} {% if p.provider %}({{ p.provider }}){% endif %} — <strong>{{ p.amount|bdt }}</strong> <span class="badge text-bg-{{ p.status|badge }}">{{ p.get_status_display }}</span>
+{% if p.reference %}<div class="small text-muted">Ref: {{ p.reference }}</div>{% endif %}</div>{% endfor %}</div></div>{% endif %}
+{% if object.status == 'pending' and perms.sales.complete_salesorder %}
+<div class="card"><div class="card-header bg-white fw-semibold">Complete sale</div><div class="card-body">
+<form method="post" action="{% url 'sales:sale_complete' object.pk %}" data-payment-form data-confirm="Complete this sale? Stock will be deducted.">{% csrf_token %}
+{% for field in complete_form %}<div class="mb-3" data-field="{{ field.name }}"><label class="form-label">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+<button class="btn btn-success w-100"><i class="bi bi-check-circle"></i> Take payment &amp; complete</button></form></div></div>{% endif %}
+</div>
+<div class="col-lg-8"><div class="card"><table class="table mb-0"><thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Line total</th></tr></thead>
+<tbody>{% for i in items %}<tr><td>{{ i.product.name }}<div class="small text-muted">{{ i.product.sku }}</div></td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_price|bdt }}</td><td class="text-end">{{ i.line_total|bdt }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">{{ object.subtotal|bdt }}</td></tr>
+<tr><td colspan="3" class="text-end">Discount</td><td class="text-end">− {{ object.discount_amount|bdt }}</td></tr>
+<tr class="fw-bold"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ object.total_amount|bdt }}</td></tr></tfoot></table></div></div></div>
+{% endblock %}

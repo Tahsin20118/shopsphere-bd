@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Daily sales{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Daily sales — {{ day|date:"d M Y" }}</h1></div>
+{% include "reports/_filter.html" %}{% include "reports/_summary_cards.html" %}
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Order</th><th>Time</th><th>Customer</th><th>Payment</th><th class="text-end">Total</th></tr></thead>
+<tbody>{% for o in orders %}<tr><td><a href="{% url 'sales:sale_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.completed_at|date:"H:i" }}</td><td>{{ o.customer_name }}</td><td>{{ o.get_payment_method_display|truncatechars:14 }}</td><td class="text-end">{{ o.total_amount|bdt }}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state">No completed sales on this day.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My profile</h1>
+  <div><a class="btn btn-outline-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+  <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Change password</a></div></div>
+<div class="card"><div class="card-body"><dl class="row mb-0">
+  <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ user.username }}</dd>
+  <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ user.get_full_name|default:"—" }}</dd>
+  <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ user.email|default:"—" }}</dd>
+  <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ user.phone|default:"—" }}</dd>
+  <dt class="col-sm-3">Role</dt><dd class="col-sm-9"><span class="badge text-bg-primary">{{ user.get_role_display }}</span></dd>
+</dl></div></div>
+{% endblock %}

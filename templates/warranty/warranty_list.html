@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Warranty{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Warranty tracking</h1>{% if perms.warranty.add_warranty %}<a class="btn btn-primary" href="{% url 'warranty:warranty_create' %}"><i class="bi bi-plus-lg"></i> Register warranty</a>{% endif %}</div>
+{% if expiring_count %}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> <strong>{{ expiring_count }}</strong> warrant{{ expiring_count|pluralize:"y,ies" }} expiring within 30 days.
+<a href="?status=expiring" class="alert-link">View</a></div>{% endif %}
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+<div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Look up by serial number, product or customer"></div>
+<div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='serial' %}">Serial</a></th><th>Product</th><th>Customer</th><th>Purchased</th><th><a href="?{% url_replace sort='expires' %}">Expires</a></th><th>Status</th></tr></thead>
+<tbody>{% for w in object_list %}<tr><td><a href="{% url 'warranty:warranty_detail' w.pk %}"><code>{{ w.serial_number }}</code></a></td><td>{{ w.product.name }}</td><td>{{ w.customer.name|default:"—" }}</td>
+<td>{{ w.purchase_date|date:"d M Y" }}</td><td>{{ w.expires_on|date:"d M Y" }}</td><td><span class="badge text-bg-{{ w.status|badge }}">{{ w.status_label }}</span></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-shield-check"></i>No warranties found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

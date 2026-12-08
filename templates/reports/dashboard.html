@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load ui static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1><span class="text-muted">{% now "l, d F Y" %}</span></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="card stat-card card-body d-flex flex-row justify-content-between"><div><div class="stat-label">Today’s sales</div><div class="stat-value">{{ stats.today_revenue|bdt }}</div><div class="small text-muted">{{ stats.today_orders }} order{{ stats.today_orders|pluralize }}</div></div><div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-cash-coin"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card stat-card card-body d-flex flex-row justify-content-between"><div><div class="stat-label">This month</div><div class="stat-value">{{ stats.month_revenue|bdt }}</div><div class="small text-muted">{{ stats.month_orders }} order{{ stats.month_orders|pluralize }}</div></div><div class="stat-icon bg-success-subtle text-success"><i class="bi bi-graph-up-arrow"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card stat-card card-body d-flex flex-row justify-content-between"><div><div class="stat-label">Inventory value (cost)</div><div class="stat-value">{{ stats.inventory_value|bdt }}</div><div class="small text-muted">{{ stats.products }} active products</div></div><div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-boxes"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card stat-card card-body d-flex flex-row justify-content-between"><div><div class="stat-label">Low-stock items</div><div class="stat-value {% if low_stock_count %}text-danger{% endif %}">{{ low_stock_count }}</div><div class="small text-muted">{{ stats.pending_services }} open repairs</div></div><div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></div></div></div>
+  <div class="col-4 col-xl-4"><div class="card card-body py-2"><span class="stat-label">Categories</span><strong>{{ stats.categories }}</strong></div></div>
+  <div class="col-4 col-xl-4"><div class="card card-body py-2"><span class="stat-label">Customers</span><strong>{{ stats.customers }}</strong></div></div>
+  <div class="col-4 col-xl-4"><div class="card card-body py-2"><span class="stat-label">Suppliers</span><strong>{{ stats.suppliers }}</strong></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Monthly sales</div><div class="card-body chart-box"><canvas id="salesChart"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Purchases vs sales</div><div class="card-body chart-box"><canvas id="purchaseSalesChart"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Top-selling products</div><div class="card-body chart-box"><canvas id="topProductsChart"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Stock by category</div><div class="card-body chart-box"><canvas id="categoryChart"></canvas></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-header bg-white fw-semibold">Low stock</div><ul class="list-group list-group-flush">
+    {% for p in low_stock %}<li class="list-group-item d-flex justify-content-between"><span>{{ p.name }}</span><span class="badge text-bg-danger">{{ p.total_stock }} / {{ p.min_stock_level }}</span></li>
+    {% empty %}<li class="list-group-item text-muted">All products are above minimum.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header bg-white fw-semibold">Recent sales</div><ul class="list-group list-group-flush">
+    {% for o in recent_sales %}<li class="list-group-item d-flex justify-content-between"><span>{% if perms.sales.view_salesorder %}<a href="{% url 'sales:sale_detail' o.pk %}">{{ o.number }}</a>{% else %}{{ o.number }}{% endif %} <span class="text-muted small">{{ o.customer_name }}</span></span><span>{{ o.total_amount|bdt }}</span></li>
+    {% empty %}<li class="list-group-item text-muted">No sales yet.</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header bg-white fw-semibold">Recent purchases</div><ul class="list-group list-group-flush">
+    {% for o in recent_purchases %}<li class="list-group-item d-flex justify-content-between"><span>{% if perms.purchases.view_purchaseorder %}<a href="{% url 'purchases:purchase_detail' o.pk %}">{{ o.number }}</a>{% else %}{{ o.number }}{% endif %} <span class="text-muted small">{{ o.supplier.company_name }}</span></span><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></li>
+    {% empty %}<li class="list-group-item text-muted">No purchases yet.</li>{% endfor %}</ul></div></div>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

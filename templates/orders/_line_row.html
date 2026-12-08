@@ -1,0 +1,7 @@
+<tr class="line-row">
+  <td style="min-width:260px">{{ f.product }}{% for e in f.product.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+  <td style="width:120px">{{ f.quantity }}{% for e in f.quantity.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+  <td style="width:170px">{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+  <td class="text-end line-total">—</td>
+  <td class="text-end"><span class="d-none">{{ f.DELETE }}</span><button type="button" class="btn btn-sm btn-outline-danger remove-line" title="Remove line"><i class="bi bi-x-lg"></i></button></td>
+</tr>

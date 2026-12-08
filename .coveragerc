@@ -1,0 +1,9 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    tests/*
+    manage.py
+    config/wsgi.py
+    */admin.py
+    core/management/commands/seed_demo_data.py

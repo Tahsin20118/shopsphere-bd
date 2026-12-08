@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<div class="page-head no-print"><h1>Invoice</h1><div><button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+<a class="btn btn-outline-secondary" href="{% url 'sales:sale_detail' invoice.order.pk %}">Back</a></div></div>
+<div class="card invoice"><div class="card-body p-4">
+  <div class="d-flex justify-content-between"><div><h3 class="mb-0">{{ shop.shop_name }}</h3><div class="text-muted">{{ shop.address }}<br>{{ shop.phone }} {{ shop.email }}</div></div>
+  <div class="text-end"><h4 class="mb-0">INVOICE</h4><div>{{ invoice.invoice_number }}</div><div class="text-muted">{{ invoice.issued_at|date:"d M Y, H:i" }}</div>
+  {% if invoice.status == 'void' %}<span class="badge text-bg-danger">VOID</span>{% endif %}</div></div><hr>
+  <div class="mb-3"><strong>Bill to:</strong> {{ invoice.order.customer_name }}{% if invoice.order.customer.phone %} · {{ invoice.order.customer.phone }}{% endif %}<br>
+  <span class="text-muted">Order {{ invoice.order.number }}</span></div>
+  <table class="table"><thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.product.name }}<div class="small text-muted">{{ i.product.sku }}</div></td><td class="text-end">{{ i.quantity }}</td><td class="text-end">{{ i.unit_price|bdt }}</td><td class="text-end">{{ i.line_total|bdt }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end">{{ invoice.order.subtotal|bdt }}</td></tr>
+  <tr><td colspan="3" class="text-end">Discount</td><td class="text-end">− {{ invoice.order.discount_amount|bdt }}</td></tr>
+  <tr class="fw-bold fs-5"><td colspan="3" class="text-end">Total</td><td class="text-end">{{ invoice.order.total_amount|bdt }}</td></tr></tfoot></table>
+  {% if payment %}<p>Paid by {{ payment.get_method_display }}{% if payment.provider %} ({{ payment.provider }}){% endif %}{% if payment.reference %} · Ref {{ payment.reference }}{% endif %}.</p>{% endif %}
+  <p class="text-center text-muted mb-0 mt-4">{{ shop.invoice_footer }}</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}User management{% endblock %}
+{% block content %}
+<div class="page-head"><h1>User management</h1>
+  {% if perms.accounts.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg"></i> Add user</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search username, name, email"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='username' %}">Username</a></th><th>Name</th><th>Email</th><th><a href="?{% url_replace sort='role' %}">Role</a></th><th>Status</th><th></th></tr></thead>
+<tbody>{% for u in object_list %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name|default:"—" }}</td><td>{{ u.email|default:"—" }}</td>
+<td><span class="badge text-bg-primary">{{ u.get_role_display }}</span></td>
+<td><span class="badge text-bg-{% if u.is_active %}success{% else %}secondary{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td class="text-end">{% if perms.accounts.change_user %}<a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:user_update' u.pk %}">Edit</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state">No users found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Suppliers</h1>{% if perms.suppliers.add_supplier %}<a class="btn btn-primary" href="{% url 'suppliers:supplier_create' %}"><i class="bi bi-plus-lg"></i> Add supplier</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search company, contact, phone, city"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='name' %}">Company</a></th><th>Contact</th><th>Phone</th><th><a href="?{% url_replace sort='city' %}">City</a></th><th>Status</th><th></th></tr></thead>
+<tbody>{% for s in object_list %}<tr><td><a href="{% url 'suppliers:supplier_detail' s.pk %}">{{ s.company_name }}</a></td><td>{{ s.contact_person|default:"—" }}</td><td>{{ s.phone|default:"—" }}</td><td>{{ s.city|default:"—" }}</td>
+<td><span class="badge text-bg-{% if s.is_active %}success{% else %}secondary{% endif %}">{% if s.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td class="text-end">{% if perms.suppliers.change_supplier %}<a class="btn btn-sm btn-outline-primary" href="{% url 'suppliers:supplier_update' s.pk %}">Edit</a>{% endif %}
+{% if perms.suppliers.delete_supplier %}<a class="btn btn-sm btn-outline-danger" href="{% url 'suppliers:supplier_delete' s.pk %}">Delete</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-truck"></i>No suppliers yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

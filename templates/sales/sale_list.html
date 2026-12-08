@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Sales orders</h1>{% if perms.sales.add_salesorder %}<a class="btn btn-primary" href="{% url 'sales:sale_create' %}"><i class="bi bi-plus-lg"></i> New sale</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="row g-2">
+<div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search order number, customer name or phone"></div>
+<div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='number' %}">Order</a></th><th><a href="?{% url_replace sort='-date' %}">Date</a></th><th>Customer</th><th>Payment</th><th>Status</th><th class="text-end"><a href="?{% url_replace sort='-total' %}">Total</a></th></tr></thead>
+<tbody>{% for o in object_list %}<tr><td><a href="{% url 'sales:sale_detail' o.pk %}">{{ o.number }}</a></td><td>{{ o.created_at|date:"d M Y H:i" }}</td><td>{{ o.customer_name }}</td><td>{{ o.get_payment_method_display|truncatechars:12 }}</td>
+<td><span class="badge text-bg-{{ o.status|badge }}">{{ o.get_status_display }}</span></td><td class="text-end">{{ o.total_amount|bdt }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt"></i>No sales found.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}

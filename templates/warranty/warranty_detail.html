@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Warranty {{ object.serial_number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Warranty <code>{{ object.serial_number }}</code> <span class="badge text-bg-{{ object.status|badge }} fs-6">{{ object.status_label }}</span></h1>
+<div>{% if perms.warranty.change_warranty %}<a class="btn btn-outline-primary" href="{% url 'warranty:warranty_update' object.pk %}">Edit</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'warranty:warranty_list' %}">Back</a></div></div>
+<div class="card"><div class="card-body"><dl class="row mb-0">
+<dt class="col-sm-3">Product</dt><dd class="col-sm-9">{{ object.product }}</dd>
+<dt class="col-sm-3">Customer</dt><dd class="col-sm-9">{% if object.customer %}<a href="{% url 'customers:customer_detail' object.customer.pk %}">{{ object.customer.name }}</a>{% else %}—{% endif %}</dd>
+<dt class="col-sm-3">Sales order</dt><dd class="col-sm-9">{% if object.sales_order %}<a href="{% url 'sales:sale_detail' object.sales_order.pk %}">{{ object.sales_order.number }}</a>{% else %}—{% endif %}</dd>
+<dt class="col-sm-3">Purchase date</dt><dd class="col-sm-9">{{ object.purchase_date|date:"d M Y" }}</dd>
+<dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{{ object.duration_months }} months</dd>
+<dt class="col-sm-3">Expires</dt><dd class="col-sm-9">{{ object.expires_on|date:"d M Y" }} ({% if object.days_remaining >= 0 %}{{ object.days_remaining }} days left{% else %}expired {{ object.days_remaining|cut:"-" }} days ago{% endif %})</dd>
+<dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ object.notes|default:"—" }}</dd></dl></div></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ object.number }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ object.number }} <span class="badge text-bg-{{ object.status|badge }} fs-6">{{ object.get_status_display }}</span></h1>
+<div>{% if perms.repairs.change_servicerequest %}<a class="btn btn-outline-primary" href="{% url 'repairs:request_update' object.pk %}">Edit</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'repairs:request_list' %}">Back</a></div></div>
+<div class="row g-3"><div class="col-lg-6">
+<div class="card mb-3"><div class="card-body"><dl class="mb-0">
+<dt>Customer</dt><dd><a href="{% url 'customers:customer_detail' object.customer.pk %}">{{ object.customer.name }}</a> · {{ object.customer.phone }}</dd>
+<dt>Device</dt><dd>{{ object.device_label }} {% if object.serial_number %}<code>{{ object.serial_number }}</code>{% endif %}</dd>
+<dt>Problem</dt><dd>{{ object.problem_description|linebreaksbr }}</dd><dt>Technician</dt><dd>{{ object.technician.display_name|default:"Unassigned" }}</dd>
+<dt>Estimated cost</dt><dd>{{ object.estimated_cost|bdt }}</dd><dt>Final cost</dt><dd>{% if object.final_cost is not None %}{{ object.final_cost|bdt }}{% else %}—{% endif %}</dd>
+{% if object.notes %}<dt>Notes</dt><dd>{{ object.notes }}</dd>{% endif %}</dl></div></div>
+{% if status_form %}<div class="card"><div class="card-header bg-white fw-semibold">Update status</div><div class="card-body">
+<form method="post" action="{% url 'repairs:request_status' object.pk %}">{% csrf_token %}{% for field in status_form %}{% include "_field.html" %}{% endfor %}<button class="btn btn-primary">Update</button></form></div></div>{% endif %}
+</div>
+<div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Service history</div><ul class="list-group list-group-flush">
+{% for l in logs %}<li class="list-group-item"><span class="badge text-bg-{{ l.to_status|badge }}">{{ l.get_to_status_display }}</span>
+<span class="text-muted small">{{ l.created_at|date:"d M Y H:i" }} · {{ l.changed_by.username|default:"system" }}</span>{% if l.note %}<div>{{ l.note }}</div>{% endif %}</li>{% endfor %}</ul></div></div></div>
+{% endblock %}

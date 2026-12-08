@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Customers</h1>{% if perms.customers.add_customer %}<a class="btn btn-primary" href="{% url 'customers:customer_create' %}"><i class="bi bi-plus-lg"></i> Add customer</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, phone, email"><button class="btn btn-outline-primary">Search</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+<thead><tr><th><a href="?{% url_replace sort='name' %}">Name</a></th><th>Phone</th><th>Email</th><th class="text-end"><a href="?{% url_replace sort='-orders' %}">Orders</a></th><th class="text-end"><a href="?{% url_replace sort='-total' %}">Total purchases</a></th><th></th></tr></thead>
+<tbody>{% for c in object_list %}<tr><td><a href="{% url 'customers:customer_detail' c.pk %}">{{ c.name }}</a></td><td>{{ c.phone|default:"—" }}</td><td>{{ c.email|default:"—" }}</td>
+<td class="text-end">{{ c.order_count }}</td><td class="text-end">{{ c.total_purchases|bdt }}</td>
+<td class="text-end">{% if perms.customers.change_customer %}<a class="btn btn-sm btn-outline-primary" href="{% url 'customers:customer_update' c.pk %}">Edit</a>{% endif %}
+{% if perms.customers.delete_customer %}<a class="btn btn-sm btn-outline-danger" href="{% url 'customers:customer_delete' c.pk %}">Delete</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-people"></i>No customers yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pagination.html" %}
+{% endblock %}
